@@ -39,3 +39,31 @@ def bidir_path_scores(q: torch.Tensor, k: torch.Tensor, w: torch.Tensor, beta: t
     N = q.shape[1]
     upper = torch.ones(N, N, dtype=torch.bool, device=q.device).triu(1)
     return torch.where(upper, S_a, S_c)
+
+
+def causal_path_lognorm(k: torch.Tensor, w: torch.Tensor, beta: torch.Tensor) -> torch.Tensor:
+    """PAT-345 path_norm. k, w: [B, N, E] (k is normalised here); beta: [B, N]. Returns [B, N, N] with
+    out[i, j] = log ||H_i ... H_{j+1} k_j / |k_j| ||^2 for j < i, 0 for j >= i.
+    With v_t = H_t v_{t-1} (v_j = k_j) and y[t, j] = w_t . v_{t-1}:  ||v_t||^2 = ||v_{t-1}||^2 - beta_t (2 - beta_t) y[t, j]^2.
+    y solves (I + strict_tril(W W^T) diag(beta)) y = strict_tril(W K^T) (unit lower triangular, no division by beta)."""
+    k = torch.nn.functional.normalize(k.float(), dim=-1); w = w.float(); beta = beta.float()
+    N = k.shape[1]
+    strict = torch.ones(N, N, dtype=torch.bool, device=k.device).tril(-1)
+    eye = torch.eye(N, dtype=k.dtype, device=k.device)
+    A = (w @ w.transpose(1, 2)) * strict * beta[:, None, :]                 # A[t, s] = (w_t . w_s) beta_s, t > s
+    Rw = (w @ k.transpose(1, 2)) * strict                                    # Rw[t, j] = w_t . k_j, t > j
+    y = torch.linalg.solve_triangular(eye + A, Rw, upper=False, unitriangular=True)
+    loss = torch.cumsum((beta * (2 - beta))[..., None] * y.square(), dim=1)  # [B, i, j] = sum_{t <= i} (y[t, j] = 0 for t <= j)
+    return torch.log((1 - loss).clamp_min(1e-6))
+
+
+def bidir_path_lognorm(k: torch.Tensor, w: torch.Tensor, beta: torch.Tensor) -> torch.Tensor:
+    """Non-causal version, same reflections and walk directions as bidir_path_scores (fp32, [B, N, N], <= 0)."""
+    L_c = causal_path_lognorm(k, w, beta)
+    kr = k.flip(1)
+    wr = torch.cat([w[:, :1], w.flip(1)[:, :-1]], 1)
+    br = torch.cat([torch.zeros_like(beta[:, :1]), beta.flip(1)[:, :-1]], 1)
+    L_a = causal_path_lognorm(kr, wr, br).flip(1).flip(2)
+    N = k.shape[1]
+    upper = torch.ones(N, N, dtype=torch.bool, device=k.device).triu(1)
+    return torch.where(upper, L_a, L_c)

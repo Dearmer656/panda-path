@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+import math
 import os
 import torch
 import torch.nn as nn
@@ -23,7 +24,7 @@ from transformers.models.patchtst.modeling_patchtst import (
 )
 from transformers.utils import ModelOutput
 
-from .path_pos import bidir_path_scores
+from .path_pos import bidir_path_scores, bidir_path_lognorm
 from .lie_pos import bidir_lie_scores
 from .modules import (
     DyT,
@@ -85,12 +86,14 @@ class PatchTSTRopeAttention(nn.Module):
         super().__init__()
         # PAT-318: pos in rope | nope | path | rope_path (None -> follow use_rope, the official behaviour)
         pos = pos or ("rope" if use_rope else "nope")
-        assert pos in ("rope", "nope", "path", "rope_path", "fox", "path_fox", "mamba3", "path_shared", "lie", "lie_s", "lie_k", "lie_fox", "path2"), pos
+        assert pos in ("rope", "nope", "path", "rope_path", "fox", "path_fox", "mamba3", "path_shared", "lie", "lie_s", "lie_k", "lie_fox", "path2", "path_norm"), pos
         self.pos = pos
         use_rope = "rope" in pos
         if "path" in pos:  # PaTH: w_t, beta_t from the attention layer input (bidirectional, see path_pos.py)
             self.w_proj = nn.Linear(embed_dim, embed_dim, bias=bias)
             self.beta_proj = nn.Linear(embed_dim, num_heads, bias=bias)
+        if pos == "path_norm":  # PAT-345: forget bias alpha_h * log ||P_{i<-j} k_j / |k_j| || from the PaTH transport itself
+            self.pnorm_alpha_raw = nn.Parameter(torch.full((num_heads,), math.log(math.e - 1)))  # softplus -> alpha = 1 at init
         if pos == "path2":  # PAT-337: separate reflections for the anticausal walk (names avoid 'beta': HF renames it)
             self.path_wb_proj = nn.Linear(embed_dim, embed_dim, bias=bias)
             self.path_sb_proj = nn.Linear(embed_dim, num_heads, bias=bias)
@@ -230,6 +233,9 @@ class PatchTSTRopeAttention(nn.Module):
                 wb = nn.functional.normalize(self._shape(self.path_wb_proj(hp), -1, bsz).view(*proj_shape), dim=-1).to(query_states.dtype)
                 bb = (2 * torch.sigmoid(self.path_sb_proj(hp)).transpose(1, 2).reshape(bsz * self.num_heads, -1)).to(query_states.dtype)
             attn_weights = bidir_path_scores(query_states, key_states, w.to(query_states.dtype), beta.to(query_states.dtype), wb, bb)
+            if self.pos == "path_norm":  # 0.5 * log ||P k^||^2 in (-inf, 0]; alpha_h = softplus(raw) >= 0
+                alpha = nn.functional.softplus(self.pnorm_alpha_raw).repeat(bsz)[:, None, None]
+                attn_weights = attn_weights + (0.5 * alpha * bidir_path_lognorm(key_states, w, beta)).to(attn_weights.dtype)
         elif self.pos.startswith("lie"):
             H, E, r = self.num_heads, self.head_dim, self.lie_rank
             basis = self.lie_basis_proj(hidden_states).view(bsz, tgt_len, H, r, E).transpose(1, 2).reshape(bsz * H, tgt_len, r, E)
