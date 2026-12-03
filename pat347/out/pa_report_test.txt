@@ -1,0 +1,11 @@
+[partial] path val curve 0.0:16238.7323, 0.25:16193.5044, 0.5:16148.3174, 1.0:16058.0193, 2.0:15877.8043, 4.0:15519.3144 -> 1.0
+[partial] temp val curve 1.0:16238.7323, 0.25:12671.0484, 0.5:12721.3957, 0.75:14072.7148, 2.0:27260.6485, 4.0:38019.6206 -> 1.0
+[partial] 3665 windows / 173 systems | base MSE0 16238.7323 | path(g=1.0) vs base -1.11% [-3.70, -0.25] | vs temp(tau=1.0) -1.11% [-3.70, -0.25] | temp vs base +0.00% [+0.00, +0.00] | full96 vs base -13.15% [-13.15, +7.06]
+[partial] recent-window sweep (mean MSE0): w=8 31381.9273, w=16 26416.5509, w=32 16238.7323, w=64 14186.4390, w=96 14103.8817
+[partial] Panda zero-shot (ctx 512) MSE0 mean 411073.3751 median 0.1558 | base median 0.1088 | frac Panda better 0.366 | base vs Panda -96.05% [-100.00, -95.46]
+[full] path val curve 0.0:11178.5753, 0.25:11138.1948, 0.5:11098.6282, 1.0:11021.9346, 2.0:10878.3400, 4.0:10630.2965 -> 2.0
+[full] temp val curve 1.0:11178.5753, 0.25:14422.8572, 0.5:11842.8588, 0.75:11349.1700, 2.0:11465.8163, 4.0:13276.6803 -> 2.0
+[full] 3665 windows / 173 systems | base MSE0 11178.5753 | path(g=2.0) vs base -2.69% [-2.69, +1.59] | vs temp(tau=2.0) -5.12% [-5.12, +2.48] | temp vs base +2.57% [-2.09, +2.57] | full96 vs base -5.71% [-5.71, +16.10]
+[full] recent-window sweep (mean MSE0): w=8 12460.7739, w=16 12161.9369, w=32 11178.5753, w=64 10721.3417, w=96 10540.7905
+[full] Panda zero-shot (ctx 512) MSE0 mean 481730.8808 median 0.1016 | base median 0.0820 | frac Panda better 0.361 | base vs Panda -97.68% [-100.00, -95.73]
+Gate A: partial criterion False; full reaches the same criterion False -> FAIL
