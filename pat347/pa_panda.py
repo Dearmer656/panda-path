@@ -17,6 +17,7 @@ from panda.utils.eval_utils import get_eval_data_dict  # noqa: E402
 from pat347.pa_partial import LONG, PRED, NTRAJ, NWIN, split_of  # noqa: E402
 
 OUT, GPU = sys.argv[1], sys.argv[2]
+SPLIT = sys.argv[3] if len(sys.argv) > 3 else 'val'
 CK = 'data/ckpt_panda'
 transformers.set_seed(99)
 p = PatchTSTPipeline.from_pretrained(mode='predict', pretrain_path=CK, device_map=f'cuda:{GPU}', torch_dtype=torch.float32)
@@ -47,7 +48,7 @@ for sysn in systems:
         for _ in range(NWIN):
             te = int(rng.integers(LONG, T - PRED + 1))
             ws.append((int(i), te))
-    if spl[sysn] != 'val':
+    if spl[sysn] != SPLIT:
         continue
     X = [trajs[i] for i, _ in ws]
     mu = np.stack([x[te - 512:te].mean(0) for x, (_, te) in zip(X, ws)])

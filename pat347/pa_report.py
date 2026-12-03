@@ -8,9 +8,11 @@ import pandas as pd
 
 from pat347.pa_partial import G, TAU
 
-df = pd.read_csv(sys.argv[1])
-if len(sys.argv) > 2:
-    df = pd.concat([df, pd.read_csv(sys.argv[2])])
+LOCK = {'partial': {'path': 1.0, 'temp': 1.0}, 'full': {'path': 2.0, 'temp': 2.0}} if '--lock' in sys.argv else None   # val-selected (test run)
+args = [a for a in sys.argv[1:] if a != '--lock']
+df = pd.read_csv(args[0])
+if len(args) > 1:
+    df = pd.concat([df, pd.read_csv(args[1])])
 df['key'] = df.system + '/' + df.traj.astype(str) + '/' + df.t_end.astype(str)
 
 
@@ -36,7 +38,7 @@ for c in ('partial', 'full'):
     sel = {}
     for arm, grid in (('path', G), ('temp', TAU)):
         m = [piv[(arm, float(v))].mean() for v in grid]
-        sel[arm] = float(grid[int(np.argmin(m))])
+        sel[arm] = LOCK[c][arm] if LOCK else float(grid[int(np.argmin(m))])
         print(f'[{c}] {arm} val curve ' + ', '.join(f'{v}:{x:.4f}' for v, x in zip(grid, m)) + f' -> {sel[arm]}')
     pa, te = piv[('path', sel['path'])].values, piv[('temp', sel['temp'])].values
     r = dict(n=len(piv), systems=len(set(sysn)), base=float(base.mean()), path_vs_base=boot(pa, base, sysn), path_vs_temp=boot(pa, te, sysn),
@@ -47,7 +49,7 @@ for c in ('partial', 'full'):
     if ('panda', 0.0) in piv:
         pv = piv[('panda', 0.0)].dropna()
         k = pv.index
-        print(f'[{c}] Panda zero-shot (ctx 512) MSE0 {pv.mean():.4f} | base vs Panda {f(boot(piv.loc[k, ("base", 0.0)].values, pv.values, sysn[np.isin(piv.index, k)]))}')
+        print(f'[{c}] Panda zero-shot (ctx 512) MSE0 mean {pv.mean():.4f} median {pv.median():.4f} | base median {piv.loc[k, ("base", 0.0)].median():.4f} | frac Panda better {(pv.values < piv.loc[k, ("base", 0.0)].values).mean():.3f} | base vs Panda {f(boot(piv.loc[k, ("base", 0.0)].values, pv.values, sysn[np.isin(piv.index, k)]))}')
     res[c] = r
 p = res['partial']['path_vs_base']; pt = res['partial']['path_vs_temp']; fu = res['full']['path_vs_base']
 part_ok = p[0] <= -0.03 and p[2] < 0 and pt[2] < 0

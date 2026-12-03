@@ -24,7 +24,9 @@ Gate A (val; exploratory): PASS iff in the PARTIAL condition the val-selected pa
   with a system-level bootstrap (2000 resamples) 95% CI upper < 0, AND beats the val-selected temp control with CI upper < 0, AND in
   the FULL condition the same comparison (path vs base) does NOT reach >= 3% with CI upper < 0 (path gain specific to partial
   observation). Panda zero-shot (pat347/pa_panda.py, ctx 512) reported alongside, not gated.
-usage: .venv/bin/python pat347/pa_partial.py OUT_CSV"""
+usage: .venv/bin/python pat347/pa_partial.py OUT_CSV [SPLIT=val]
+Locked test run (2026-12-04, after val Gate A PASS): SPLIT=test, same code; the report evaluates only the val-selected values
+  (partial: path g=1.0, temp tau=1.0; full: path g=2.0, temp tau=2.0) -- pat347/pa_report.py --lock."""
 import os
 import sys
 
@@ -99,6 +101,7 @@ def run_window(z, te, obs, sigma_l):
 
 def main():
     out_csv = sys.argv[1]
+    SPLIT = sys.argv[2] if len(sys.argv) > 2 else 'val'
     dd = get_eval_data_dict(['data/final_base40/test_zeroshot', 'data/final_skew40/test_zeroshot'])
     systems = sorted(dd)
     spl = split_of(systems)
@@ -138,7 +141,7 @@ def main():
     print(f'sigma_l {sig}', flush=True)
     rows = []
     for n, (sysn, i, te, x) in enumerate(wins):
-        if spl[sysn] != 'val':
+        if spl[sysn] != SPLIT:
             continue
         mu, sd = x[te - 512:te].mean(0), x[te - 512:te].std(0) + 1e-8
         z = (x - mu) / sd

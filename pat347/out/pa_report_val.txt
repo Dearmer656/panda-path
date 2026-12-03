@@ -1,0 +1,18 @@
+9000 SprottN_SprottB
+saved pat347/out/pa_retr_val.csv 151468
+YuWang2_Coullet 7972
+saved pat347/out/pa_panda_val.csv
+srun: job 83039 queued and waiting for resources
+[partial] path val curve 0.0:0.5294, 0.25:0.5145, 0.5:0.5103, 1.0:0.5088, 2.0:0.5194, 4.0:0.5559 -> 1.0
+[partial] temp val curve 1.0:0.5294, 0.25:0.5815, 0.5:0.5467, 0.75:0.5342, 2.0:0.5395, 4.0:0.5843 -> 1.0
+[partial] 3985 windows / 175 systems | base MSE0 0.5294 | path(g=1.0) vs base -3.89% [-7.16, -0.87] | vs temp(tau=1.0) -3.89% [-7.16, -0.87] | temp vs base +0.00% [+0.00, +0.00] | full96 vs base +12.01% [-1.50, +35.99]
+[partial] recent-window sweep (mean MSE0): w=8 0.6028, w=16 0.5465, w=32 0.5294, w=64 0.5440, w=96 0.5930
+[partial] Panda zero-shot (ctx 512) MSE0 254881.9997 | base vs Panda -100.00% [-100.00, -21.57]
+[full] path val curve 0.0:0.4969, 0.25:0.4937, 0.5:0.4912, 1.0:0.4880, 2.0:0.4877, 4.0:0.5017 -> 2.0
+[full] temp val curve 1.0:0.4969, 0.25:0.5387, 0.5:0.5147, 0.75:0.5033, 2.0:0.4967, 4.0:0.5381 -> 2.0
+[full] 3985 windows / 175 systems | base MSE0 0.4969 | path(g=2.0) vs base -1.84% [-3.44, -0.33] | vs temp(tau=2.0) -1.80% [-3.52, -0.17] | temp vs base -0.04% [-1.38, +1.38] | full96 vs base +8.10% [+4.18, +12.59]
+[full] recent-window sweep (mean MSE0): w=8 0.5054, w=16 0.4954, w=32 0.4969, w=64 0.5161, w=96 0.5371
+[full] Panda zero-shot (ctx 512) MSE0 147803.9120 | base vs Panda -100.00% [-100.00, -19.91]
+Gate A: partial criterion True; full reaches the same criterion False -> PASS
+
+[exited with code 0]

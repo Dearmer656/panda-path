@@ -10,6 +10,6 @@ cd /project/nlp-work5/hongyu-s/state_path_attn/panda
 export WANDB_MODE=disabled PYTHONWARNINGS=ignore TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
 echo "commit $(git rev-parse --short HEAD) mode $1 host $(hostname) $(date)"
 case $1 in
-  retr)  .venv/bin/python -u pat347/pa_partial.py pat347/out/pa_retr_val.csv ;;
-  panda) .venv/bin/python -u pat347/pa_panda.py pat347/out/pa_panda_val.csv 0 ;;
+  retr)  .venv/bin/python -u pat347/pa_partial.py pat347/out/pa_retr_${2:-val}.csv ${2:-val} ;;
+  panda) .venv/bin/python -u pat347/pa_panda.py pat347/out/pa_panda_${2:-val}.csv 0 ${2:-val} ;;
 esac
