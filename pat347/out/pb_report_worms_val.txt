@@ -1,0 +1,9 @@
+[partial] path val curve 0.0:2.0445, 0.25:2.0515, 0.5:2.0581, 1.0:2.0704, 2.0:2.0941, 4.0:2.1437 -> 0.0
+[partial] temp val curve 1.0:2.0445, 0.25:2.0123, 0.5:2.0215, 0.75:2.0324, 2.0:2.1014, 4.0:2.2367 -> 0.25
+[partial] 416 windows / 104 systems | base MSE0 2.0445 | path(g=0.0) vs base +0.00% [+0.00, +0.00] | vs temp(tau=0.25) +1.60% [+0.38, +3.14] | temp vs base -1.57% [-3.04, -0.38] | full96 vs base +12.21% [+5.56, +19.14]
+[partial] recent-window sweep (mean MSE0): w=8 1.7837, w=16 1.7397, w=32 2.0445, w=64 2.1698, w=96 2.2941
+[more] path val curve 0.0:2.3920, 0.25:2.3922, 0.5:2.3925, 1.0:2.3931, 2.0:2.3949, 4.0:2.4000 -> 0.0
+[more] temp val curve 1.0:2.3920, 0.25:2.3874, 0.5:2.3886, 0.75:2.3901, 2.0:2.4026, 4.0:2.4371 -> 0.25
+[more] 416 windows / 104 systems | base MSE0 2.3920 | path(g=0.0) vs base +0.00% [+0.00, +0.00] | vs temp(tau=0.25) +0.19% [-0.15, +0.53] | temp vs base -0.19% [-0.53, +0.15] | full96 vs base +11.35% [+2.03, +22.17]
+[more] recent-window sweep (mean MSE0): w=8 2.3011, w=16 2.3448, w=32 2.3920, w=64 2.5407, w=96 2.6635
+Gate: partial criterion False; more reaches the same criterion False -> FAIL
