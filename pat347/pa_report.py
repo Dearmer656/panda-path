@@ -8,8 +8,12 @@ import pandas as pd
 
 from pat347.pa_partial import G, TAU
 
-LOCK = {'partial': {'path': 1.0, 'temp': 1.0}, 'full': {'path': 2.0, 'temp': 2.0}} if '--lock' in sys.argv else None   # val-selected (test run)
-args = [a for a in sys.argv[1:] if a != '--lock']
+LOCK = {'partial': {'path': 1.0, 'temp': 1.0}, 'full': {'path': 2.0, 'temp': 2.0}} if '--lock' in sys.argv else None   # val-selected (A test run)
+for a in sys.argv:
+    if a.startswith('--lockjson='):                                          # val-selected values of B (json file)
+        import json
+        LOCK = json.load(open(a.split('=', 1)[1]))
+args = [a for a in sys.argv[1:] if not a.startswith('--lock')]
 df = pd.read_csv(args[0])
 if len(args) > 1:
     df = pd.concat([df, pd.read_csv(args[1])])
@@ -29,8 +33,9 @@ def f(t):
     return f'{100 * t[0]:+.2f}% [{100 * t[1]:+.2f}, {100 * t[2]:+.2f}]'
 
 
+C2 = [c for c in df.cond.unique() if c != 'partial'][0]                     # 'full' (A) or 'more' (B)
 res = {}
-for c in ('partial', 'full'):
+for c in ('partial', C2):
     d = df[df.cond == c]
     piv = d.pivot_table(index='key', columns=['arm', 'value'], values='mse0')
     sysn = piv.index.str.split('/').str[0].values
@@ -50,8 +55,9 @@ for c in ('partial', 'full'):
         pv = piv[('panda', 0.0)].dropna()
         k = pv.index
         print(f'[{c}] Panda zero-shot (ctx 512) MSE0 mean {pv.mean():.4f} median {pv.median():.4f} | base median {piv.loc[k, ("base", 0.0)].median():.4f} | frac Panda better {(pv.values < piv.loc[k, ("base", 0.0)].values).mean():.3f} | base vs Panda {f(boot(piv.loc[k, ("base", 0.0)].values, pv.values, sysn[np.isin(piv.index, k)]))}')
+    r['selected'] = sel
     res[c] = r
-p = res['partial']['path_vs_base']; pt = res['partial']['path_vs_temp']; fu = res['full']['path_vs_base']
+p = res['partial']['path_vs_base']; pt = res['partial']['path_vs_temp']; fu = res[C2]['path_vs_base']
 part_ok = p[0] <= -0.03 and p[2] < 0 and pt[2] < 0
 full_also = fu[0] <= -0.03 and fu[2] < 0
-print(f'Gate A: partial criterion {part_ok}; full reaches the same criterion {full_also} -> {"PASS" if part_ok and not full_also else "FAIL"}')
+print(f'Gate: partial criterion {part_ok}; {C2} reaches the same criterion {full_also} -> {"PASS" if part_ok and not full_also else "FAIL"}')
