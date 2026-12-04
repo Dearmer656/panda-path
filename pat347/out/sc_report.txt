@@ -1,0 +1,13 @@
+srun: job 83535 queued and waiting for resources
+srun: job 83535 has been allocated resources
+== boucwen: sigma_l 0.174 selected {'path': 4.0, 'temp': 2.0}
+  val RMSE base:0.0 2.093e-04, path:0.25 2.089e-04, path:0.5 2.089e-04, path:1.0 2.085e-04, path:2.0 2.085e-04, path:4.0 2.075e-04, temp:0.25 2.105e-04, temp:0.5 2.105e-04, temp:0.75 2.099e-04, temp:2.0 2.081e-04, temp:4.0 2.125e-04
+  test multisine: RMSE base 2.051e-04 path 2.031e-04 temp 2.057e-04 | path vs base -0.95% [-1.80, -0.40] | path vs temp -1.25% [-2.71, -0.15]
+  test sinesweep: RMSE base 1.703e-04 path 1.680e-04 temp 1.681e-04 | path vs base -1.37% [-1.69, -1.00] | path vs temp -0.05% [-0.82, +0.76]
+== silverbox: sigma_l 0.182 selected {'path': 4.0, 'temp': 4.0}
+  val RMSE base:0.0 2.161e-02, path:0.25 2.161e-02, path:0.5 2.161e-02, path:1.0 2.160e-02, path:2.0 2.158e-02, path:4.0 2.155e-02, temp:0.25 2.207e-02, temp:0.5 2.193e-02, temp:0.75 2.177e-02, temp:2.0 2.080e-02, temp:4.0 1.868e-02
+  test test0: RMSE base 2.196e-02 path 2.193e-02 temp 1.954e-02 | path vs base -0.14% [-0.22, -0.06] | path vs temp +12.23% [+11.50, +12.91]
+  test test1: RMSE base 2.656e-02 path 2.659e-02 temp 2.461e-02 | path vs base +0.09% [-0.04, +0.29] | path vs temp +8.05% [+7.17, +9.44]
+  test test2: RMSE base 1.909e-02 path 1.920e-02 temp 1.713e-02 | path vs base +0.53% [+0.23, +0.98] | path vs temp +12.05% [+10.81, +13.53]
+  pooled path vs base +0.14% [+0.03, +0.28]
+Gate C: Bouc-Wen criterion False; Silverbox reaches the same False -> FAIL
